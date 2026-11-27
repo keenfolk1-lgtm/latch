@@ -3,743 +3,1682 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Latch — Milestone Escrow &amp; Micro-Bounty Protocol on Gno.land</title>
+  <title>Latch — Milestone Escrow & Micro-Bounties on Gno.land Onyx</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23141413'/%3E%3Cpath d='M7 12h10M12 7v10' stroke='%23FAF9F6' stroke-width='2.2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0c0f14;
-      --surface: #141922;
-      --surface-2: #1b222e;
-      --border: #273040;
-      --text: #eef2f6;
-      --muted: #93a0b4;
-      --accent: #e09f3e;
-      --accent-soft: rgba(224, 159, 62, 0.14);
-      --green: #3fb950;
-      --green-soft: rgba(63, 185, 80, 0.14);
-      --blue: #58a6ff;
-      --blue-soft: rgba(88, 166, 255, 0.14);
-      --red: #f85149;
-      --red-soft: rgba(248, 81, 73, 0.14);
-      --gray-soft: rgba(147, 160, 180, 0.14);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-elevated: #F2F0EA;
+      --ink: #141413;
+      --ink-muted: #57534E;
+      --border: rgba(20, 20, 19, 0.12);
+      --border-strong: rgba(20, 20, 19, 0.24);
+      --accent: #955905;
+      --on-accent: #FFFFFF;
+      --ok: #14532D;
+      --ok-bg: #ECFDF3;
+      --info: #1D4ED8;
+      --info-bg: #EFF6FF;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --warn-bg: #FEF7EC;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-outer: 6px;
+      --radius-inner: 3px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { max-width: 100%; overflow-x: hidden; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg); color: var(--ink); }
     body {
-      background:
-        radial-gradient(circle at 12% 0%, rgba(224, 159, 62, 0.08), transparent 36%),
-        radial-gradient(circle at 88% 10%, rgba(88, 166, 255, 0.07), transparent 34%),
-        var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
       line-height: 1.5;
-      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1180px; width: 100%; margin: 0 auto; padding: 28px 20px 64px; }
-    .brand, .banner > div, .deal-card, .ms-left { min-width: 0; max-width: 100%; }
-    .subtitle, .banner, .deal-title { overflow-wrap: anywhere; }
-    header {
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 64px;
+    }
+
+    /* Masthead */
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .masthead-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .wordmark {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .chain-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-inner);
+      color: var(--ink-muted);
+      background: var(--surface);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .net-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-inner);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--ink-muted);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .dot.live { background: var(--ok); }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: var(--radius-inner);
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.2;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    button:hover {
+      background: var(--surface-elevated);
+      border-color: var(--ink);
+    }
+    button:active { opacity: 0.88; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    button.primary:hover {
+      background: #292927;
+      border-color: #292927;
+    }
+    button.accent-btn {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+    }
+    button.accent-btn:hover {
+      background: #7A4804;
+      border-color: #7A4804;
+    }
+    button.mini {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+    }
+
+    /* Asymmetric Hero + Balance Sheet Band */
+    .hero-band {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 32px;
+      padding: 36px 0 28px;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+    .hero-band > *,
+    .state-explorer > * {
+      min-width: 0;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 4.2vw, 3.35rem);
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+    .hero-copy {
+      margin: 0 0 20px;
+      max-width: 58ch;
+      text-wrap: pretty;
+      font-size: 0.96rem;
+      color: var(--ink-muted);
+    }
+    .hero-copy strong {
+      color: var(--ink);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .source-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-outer);
+      background: var(--surface);
+      padding: 12px 14px;
+    }
+    .source-status {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+    .source-status strong { color: var(--ink); }
+    .source-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .source-controls input {
+      flex: 1 1 180px;
+      min-width: 0;
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-inner);
+      padding: 7px 10px;
+    }
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-inner);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .link-btn:hover {
+      background: var(--surface-elevated);
+      text-decoration: none;
+      border-color: var(--ink);
+    }
+
+    /* Unified Protocol Balance Sheet */
+    .balance-sheet {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-outer);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .sheet-head {
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sheet-title {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .sheet-sub {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--ink-muted);
+    }
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .ledger-cell {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ledger-cell:nth-child(odd) {
+      border-right: 1px solid var(--border);
+    }
+    .cell-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .cell-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .cell-value.ok { color: var(--ok); }
+    .cell-value.accent { color: var(--accent); }
+    .conservation-wrap {
+      padding: 14px 16px;
+    }
+    .cons-bar {
+      height: 8px;
+      border-radius: 2px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 10px;
+    }
+    .cons-seg-rel { background: var(--ok); height: 100%; }
+    .cons-seg-ref { background: #78716C; height: 100%; }
+    .cons-seg-lock { background: var(--accent); height: 100%; }
+    .cons-legend {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive State-Machine & Exit-Path Explorer */
+    .state-band {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .band-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .band-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .band-title {
+      margin: 2px 0 0;
+      font-size: 1.12rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .state-explorer {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .flow-diagram {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-outer);
+      background: var(--surface);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .flow-exits {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .exit-pill {
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-inner);
+      font-size: 0.78rem;
+    }
+    .exit-pill strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .exit-pill span {
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+    .flow-nodes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .state-node {
+      flex: 1 1 92px;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-inner);
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .state-node.selected {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .state-node.selected .node-sub { color: #D6D3CD; }
+    .node-name {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .node-sub {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+    .flow-arrow {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      user-select: none;
+    }
+    .flow-footnote {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .state-spec {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-outer);
+      background: var(--surface);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .spec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .spec-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .spec-body {
+      font-size: 0.87rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    .spec-rules {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.83rem;
+      color: var(--ink);
+    }
+    .spec-rules li + li { margin-top: 4px; }
+
+    /* Ledger Controls & Deal Sheets */
+    .ledger-controls {
+      padding: 24px 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .tab:hover {
+      background: transparent;
+      color: var(--ink);
+      border-bottom-color: var(--border-strong);
+    }
+    .tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 260px;
+      max-width: 340px;
+    }
+    .search-wrap input {
+      width: 100%;
+      font: inherit;
+      font-size: 0.85rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-inner);
+      padding: 8px 12px;
+    }
+
+    .deals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .deal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-outer);
+      padding: 18px 20px;
+    }
+    .deal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .deal-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .deal-id {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+    }
+    .badge-open { background: var(--info-bg); color: var(--info); border-color: rgba(29, 78, 216, 0.25); }
+    .badge-active { background: var(--warn-bg); color: var(--accent); border-color: rgba(149, 89, 5, 0.3); }
+    .badge-disputed { background: var(--danger-bg); color: var(--danger); border-color: rgba(185, 28, 28, 0.25); }
+    .badge-completed { background: var(--ok-bg); color: var(--ok); border-color: rgba(20, 83, 45, 0.25); }
+    .badge-cancelled { background: var(--surface-elevated); color: var(--ink-muted); border-color: var(--border); }
+    .badge-warn { background: var(--warn-bg); color: var(--accent); border-color: rgba(149, 89, 5, 0.3); }
+
+    .amount-box {
+      text-align: right;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .amount-main {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .amount-sub {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .meta-grid {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-inner);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px 16px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .meta-grid code { color: var(--ink); font-size: 0.78rem; }
+
+    .milestones {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-inner);
+      overflow: hidden;
+    }
+    .ms-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--surface);
+    }
+    .ms-row + .ms-row {
+      border-top: 1px solid var(--border);
+    }
+    .ms-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .ms-index {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .ms-ref {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent);
+      word-break: break-all;
+    }
+    .ms-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .deal-actions {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .deal-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .deal-ext-link {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+    .deal-ext-link:hover { color: var(--ink); }
+
+    .pager {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .proof-footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      padding-bottom: 22px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* Native Modal <dialog> with top-layer animation + fallbacks */
+    dialog {
+      margin: auto;
+      width: min(640px, calc(100vw - 28px));
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      padding: 20px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-outer);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(20, 20, 19, 0.06), 0 20px 44px -12px rgba(20, 20, 19, 0.16);
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.24s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog { transform: translateY(8px) scale(0.97); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      dialog { transition-duration: 0.1s; }
+    }
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: rgba(20, 20, 19, 0);
+      transition-property: background-color, display, overlay;
+      transition-duration: 0.24s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+    :is(dialog[open]):where(:not([data-closing])) {
+      opacity: 1;
+      @starting-style { opacity: 0; }
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(0) scale(1);
+        @starting-style { transform: translateY(8px) scale(0.97); }
+      }
+      &::backdrop {
+        background-color: rgba(20, 20, 19, 0.45);
+        @starting-style { background-color: rgba(20, 20, 19, 0); }
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
     }
-    .brand { display: flex; flex-direction: column; gap: 4px; }
-    .brand-row { display: flex; align-items: center; gap: 10px; }
-    .logo-mark {
-      width: 34px; height: 34px; border-radius: 9px;
-      background: linear-gradient(135deg, #e09f3e, #b87318);
-      color: #0c0f14; font-weight: 800; font-size: 18px;
-      display: grid; place-items: center;
+    .modal-head h1 {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
     }
-    h1 { font-size: 24px; font-weight: 750; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); font-size: 14px; }
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .net-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; color: var(--muted);
+    .modal-note {
+      display: none;
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border: 1px solid rgba(149, 89, 5, 0.3);
+      border-radius: var(--radius-inner);
+      background: var(--warn-bg);
+      color: var(--ink);
+      font-size: 0.82rem;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-    .dot.live { background: var(--green); }
-    button, .btn {
-      font-family: inherit; font-size: 13px; font-weight: 600;
-      border-radius: 9px; padding: 9px 14px; cursor: pointer;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-      transition: border-color 0.15s, background 0.15s;
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
     }
-    button:hover, .btn:hover { border-color: #44536b; background: #212a39; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.primary { background: var(--accent); color: #0c0f14; border-color: var(--accent); }
-    button.primary:hover { background: #eab054; }
-    button.mini { padding: 4px 9px; font-size: 11px; border-radius: 7px; }
-    .banner {
-      background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
-      border-radius: 12px; padding: 12px 16px; margin-bottom: 22px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      font-size: 13px; color: var(--muted);
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
     }
-    .banner strong { color: var(--text); }
-    .pkg-input-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pkg-input {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      font-family: var(--mono); font-size: 12px; padding: 6px 10px; border-radius: 7px;
-      width: 410px; max-width: 100%;
+    label input {
+      font: inherit;
+      font-weight: 400;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-inner);
+      padding: 8px 10px;
     }
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px; margin-bottom: 24px;
+    .cmd-label {
+      margin: 16px 0 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
     }
-    .stat-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 15px;
+    .cmd-box {
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-inner);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-size: 0.76rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-all;
     }
-    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .stat-val { font-size: 21px; font-weight: 750; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .toolbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 18px;
+    .modal-foot {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab {
-      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    .modal-foot-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-    .search {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 12px; border-radius: 9px; font-size: 13px; min-width: 260px;
+    .toast {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ok);
     }
-    .deals-list { display: flex; flex-direction: column; gap: 14px; }
-    .deal-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px 20px;
-    }
-    .deal-top {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
-      margin-bottom: 12px;
-    }
-    .deal-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .deal-id { font-family: var(--mono); font-size: 13px; color: var(--muted); }
-    .badge {
-      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-      padding: 3px 9px; border-radius: 999px;
-    }
-    .badge-open { background: var(--blue-soft); color: var(--blue); }
-    .badge-active { background: var(--accent-soft); color: var(--accent); }
-    .badge-disputed { background: var(--red-soft); color: var(--red); }
-    .badge-completed { background: var(--green-soft); color: var(--green); }
-    .badge-cancelled { background: var(--gray-soft); color: var(--muted); }
-    .badge-warn { background: var(--red-soft); color: #ff9c97; }
-    .amount-box { text-align: right; }
-    .amount-main { font-size: 18px; font-weight: 750; color: var(--accent); }
-    .amount-sub { font-size: 12px; color: var(--muted); }
-    .meta-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px; font-size: 12px; color: var(--muted);
-      background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px;
-    }
-    .meta-grid code { color: var(--text); font-family: var(--mono); }
-    .milestones { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-    .ms-row {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(12, 15, 20, 0.45);
-      font-size: 13px;
-    }
-    .ms-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .ms-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .ms-ref { font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--surface-2); padding: 2px 7px; border-radius: 6px; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
-    .deal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; font-size: 13px; color: var(--muted); }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(6, 8, 12, 0.78);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; padding: 22px;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-note { font-size: 12px; color: var(--muted); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; }
-    .form-grid { display: flex; flex-direction: column; gap: 12px; }
-    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; }
-    input, select, textarea {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      border-radius: 8px; padding: 9px 11px; font-size: 13px; font-family: inherit;
-    }
-    pre.cmd-box {
-      background: #080a0e; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; font-family: var(--mono); font-size: 12px; color: #c9d1d9;
-      white-space: pre-wrap; word-break: break-all;
-    }
-    .toast { font-size: 12px; color: var(--green); min-height: 18px; }
-    .toast.err { color: var(--red); }
-    @media (max-width: 640px) {
-      .container { padding: 18px 14px 48px; }
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .header-actions { width: 100%; }
-      .net-pill { width: 100%; justify-content: center; }
-      .search { width: 100%; min-width: 0; }
+    .toast.err { color: var(--danger); }
+
+    @media (max-width: 900px) {
+      .hero-band,
+      .state-explorer,
+      .flow-exits {
+        grid-template-columns: 1fr;
+      }
       .amount-box { text-align: left; }
-      .pkg-input-wrap, .pkg-input { width: 100%; }
-      .banner > div:first-child { max-width: 100%; overflow-wrap: anywhere; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px 48px; }
+      .masthead-inner { padding: 12px 16px; }
     }
   </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div class="brand">
-      <div class="brand-row">
-        <div class="logo-mark">L</div>
-        <h1>Latch</h1>
-        <span class="badge badge-active">Gno.land Onyx</span>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="3" stroke="#141413" stroke-width="1.75" />
+          <path d="M7 12h10M12 7v10" stroke="#955905" stroke-width="1.75" stroke-linecap="square" />
+        </svg>
+        <span class="wordmark">Latch</span>
+        <span class="chain-tag">Onyx-1</span>
       </div>
-      <div class="subtitle">Milestone Escrow &amp; Micro-Bounty Protocol &middot; 1 GNOT = 1,000,000 ugnot</div>
-    </div>
-    <div class="header-actions">
-      <div class="net-pill"><span id="netDot" class="dot"></span><span id="netStatus">Checking Onyx RPC...</span></div>
-      <button id="connectAdenaBtn">Connect Adena</button>
-      <button class="primary" id="newDealBtn">+ Create Deal</button>
+      <div class="header-actions">
+        <div class="net-pill">
+          <span class="dot" id="netDot"></span>
+          <span id="netStatus">Connecting to Onyx...</span>
+        </div>
+        <button type="button" id="connectAdenaBtn">Connect Adena</button>
+        <button type="button" class="primary" id="newDealBtn">+ New Deal</button>
+      </div>
     </div>
   </header>
 
-  <div class="banner">
-    <div>
-      <strong id="dataModeLabel">Data Source:</strong>
-      <span id="dataModeDesc">Querying <code>vm/qeval</code> <code>ExportDealsJSON</code> on <code>rpc.onyx.testnets.gno.land</code></span>
-    </div>
-    <div class="pkg-input-wrap">
-      <input id="realmPathInput" class="pkg-input" value="gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch" aria-label="Realm package path" />
-      <button id="reloadBtn">Reload</button>
-      <a id="gnowebLink" class="btn" href="https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch" target="_blank" rel="noreferrer">Open gnoweb</a>
-    </div>
-  </div>
+  <main class="wrap">
+    <section class="hero-band" aria-labelledby="heroHeading">
+      <div>
+        <div class="hero-eyebrow">Gno.land Milestone Escrow &amp; Micro-Bounties</div>
+        <h1 id="heroHeading">Deterministic escrow with bounded exit paths.</h1>
+        <p class="hero-copy">
+          Fund multi-milestone work or open micro-bounties in native <code>ugnot</code>
+          (<strong>1 GNOT = 1,000,000 ugnot</strong>). Reclaim inactive claims, refund missed
+          deadlines, or resolve disputes with an arbiter and 7-day fallback.
+        </p>
+        <div class="source-box">
+          <div class="source-status">
+            <strong id="dataModeLabel">Connecting:</strong>
+            <span id="dataModeDesc">Querying Onyx vm/qeval...</span>
+          </div>
+          <div class="source-controls">
+            <input id="realmPathInput" aria-label="Gno realm package path" value="gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch" />
+            <button type="button" id="reloadBtn">Reload</button>
+            <a id="gnowebLink" class="link-btn" target="_blank" rel="noopener noreferrer" href="https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch">Open gnoweb &#8599;</a>
+          </div>
+        </div>
+      </div>
 
-  <section class="stats-grid" id="statsGrid"></section>
+      <aside class="balance-sheet" aria-label="Protocol balance sheet">
+        <div class="sheet-head">
+          <span class="sheet-title">Escrow Accounting</span>
+          <span class="sheet-sub" id="dealCountSummary">0 deals</span>
+        </div>
+        <div class="ledger-grid" id="ledgerGrid">
+          <div class="ledger-cell"><div class="cell-label">Deposited</div><div class="cell-value">0 GNOT</div></div>
+          <div class="ledger-cell"><div class="cell-label">Released</div><div class="cell-value ok">0 GNOT</div></div>
+          <div class="ledger-cell"><div class="cell-label">Refunded</div><div class="cell-value">0 GNOT</div></div>
+          <div class="ledger-cell"><div class="cell-label">Active / Open</div><div class="cell-value accent">0 GNOT</div></div>
+        </div>
+        <div class="conservation-wrap">
+          <div class="cons-bar" aria-hidden="true">
+            <div class="cons-seg-rel" id="barRel" style="width:0%"></div>
+            <div class="cons-seg-ref" id="barRef" style="width:0%"></div>
+            <div class="cons-seg-lock" id="barLock" style="width:0%"></div>
+          </div>
+          <div class="cons-legend" id="conservationNote">Conservation: released + refunded + locked = deposited</div>
+        </div>
+      </aside>
+    </section>
 
-  <div class="toolbar">
-    <div class="tabs" id="statusTabs">
-      <button class="tab active" data-filter="ALL">All</button>
-      <button class="tab" data-filter="Open">Open</button>
-      <button class="tab" data-filter="Active">Active</button>
-      <button class="tab" data-filter="Disputed">Disputed</button>
-      <button class="tab" data-filter="Completed">Completed</button>
-      <button class="tab" data-filter="Cancelled">Cancelled</button>
-    </div>
-    <input id="searchInput" class="search" placeholder="Search title, deal ID, or g1 address..." />
-  </div>
+    <section class="state-band" aria-labelledby="stateBandTitle">
+      <div class="band-header">
+        <div>
+          <div class="band-kicker">Protocol Invariants</div>
+          <h2 class="band-title" id="stateBandTitle">Interactive State &amp; Exit-Path Explorer</h2>
+        </div>
+      </div>
+      <div class="state-explorer">
+        <div class="flow-diagram">
+          <div class="flow-nodes" id="stateNodes" role="group" aria-label="Escrow deal lifecycle states">
+            <button type="button" class="state-node selected" data-state="Open">
+              <span class="node-name">Open</span>
+              <span class="node-sub" id="cntOpen">0 deals</span>
+            </button>
+            <span class="flow-arrow" aria-hidden="true">&#8594;</span>
+            <button type="button" class="state-node" data-state="Active">
+              <span class="node-name">Active</span>
+              <span class="node-sub" id="cntActive">0 deals</span>
+            </button>
+            <span class="flow-arrow" aria-hidden="true">&#8594;</span>
+            <button type="button" class="state-node" data-state="Disputed">
+              <span class="node-name">Disputed</span>
+              <span class="node-sub" id="cntDisputed">0 deals</span>
+            </button>
+            <span class="flow-arrow" aria-hidden="true">&#8594;</span>
+            <button type="button" class="state-node" data-state="Completed">
+              <span class="node-name">Completed</span>
+              <span class="node-sub" id="cntCompleted">0 deals</span>
+            </button>
+            <span class="flow-arrow" aria-hidden="true">/</span>
+            <button type="button" class="state-node" data-state="Cancelled">
+              <span class="node-name">Cancelled</span>
+              <span class="node-sub" id="cntCancelled">0 deals</span>
+            </button>
+          </div>
+          <div class="flow-exits">
+            <div class="exit-pill">
+              <strong>ReclaimInactiveDeal</strong>
+              <span>Client resets open bounty if claimer makes 0 progress within 60s..24h.</span>
+            </div>
+            <div class="exit-pill">
+              <strong>ResolveDisputeTimeout</strong>
+              <span>After +7d, Submitted splits 50/50 (odd 1 ugnot to Client); Pending refunds 100%.</span>
+            </div>
+          </div>
+          <div class="flow-footnote">
+            Select any state node to inspect caller guards and filter live deals below.
+          </div>
+        </div>
+        <div class="state-spec" id="stateSpecPanel" aria-live="polite">
+          <div class="spec-head">
+            <span class="spec-title" id="specTitle">Open Micro-Bounty</span>
+            <button type="button" class="mini" id="specFilterBtn">Filter Ledger: Open</button>
+          </div>
+          <p class="spec-body" id="specSummary">Created with worker="" and full ugnot deposit attached upfront.</p>
+          <ul class="spec-rules" id="specRules">
+            <li>Any non-client, non-arbiter address can call ClaimDeal(dealID) before Deadline.</li>
+            <li>Client can cancel anytime before claim via CancelDeal(dealID) for a 100% refund.</li>
+            <li>After Deadline, client can recover remaining funds via RefundExpired(dealID).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
-  <main class="deals-list" id="dealsList"></main>
-  <div class="pager" id="pagerBar"></div>
-</div>
+    <section aria-label="Live escrow deals">
+      <div class="ledger-controls">
+        <div class="tabs" id="statusTabs" role="tablist" aria-label="Filter deals by status">
+          <button type="button" class="tab active" data-filter="ALL">All</button>
+          <button type="button" class="tab" data-filter="Open">Open</button>
+          <button type="button" class="tab" data-filter="Active">Active</button>
+          <button type="button" class="tab" data-filter="Disputed">Disputed</button>
+          <button type="button" class="tab" data-filter="Completed">Completed</button>
+          <button type="button" class="tab" data-filter="Cancelled">Cancelled</button>
+        </div>
+        <div class="search-wrap">
+          <input id="searchInput" type="search" aria-label="Search deals by title, ID, or address" placeholder="Filter by title, #id, or g1 address..." />
+        </div>
+      </div>
 
-<div class="modal-backdrop" id="actionModal">
-  <div class="modal">
+      <div class="deals-list" id="dealsList"></div>
+      <div class="pager" id="pagerBar"></div>
+    </section>
+
+    <footer class="proof-footer">
+      <span>Onyx deploy TX: <code>IGbFB9wY/4LzXMb4o9+ubQJ0kjFXzUQNj+xzQX/KdUg=</code> (block 1449547)</span>
+      <a href="https://github.com/keenfolk1-lgtm/latch" target="_blank" rel="noopener noreferrer">github.com/keenfolk1-lgtm/latch &#8599;</a>
+    </footer>
+  </main>
+
+  <dialog id="actionModal" closedby="any" aria-labelledby="modalTitle">
     <div class="modal-head">
-      <h2 id="modalTitle" style="font-size:18px;">Action</h2>
-      <button id="closeModalBtn">Close</button>
+      <h1 id="modalTitle">Execute Realm Call</h1>
+      <button type="button" class="mini" id="closeModalBtn">Close</button>
     </div>
-    <div id="modalNote" class="modal-note" style="display:none;"></div>
+    <p class="modal-note" id="modalNote"></p>
     <div class="form-grid" id="modalBody"></div>
-    <div style="margin-top:16px;">
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Generated <code>gnokey maketx call</code> Command</div>
-      <pre class="cmd-box" id="cmdOutput"></pre>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;">
-        <button id="copyCmdBtn">Copy Command</button>
-        <button class="primary" id="execAdenaBtn">Execute via Adena</button>
-        <span class="toast" id="modalToast"></span>
+    <div class="cmd-label">Generated gnokey maketx call Command</div>
+    <pre class="cmd-box" id="cmdOutput"></pre>
+    <div class="modal-foot">
+      <div class="toast" id="modalToast" role="status" aria-live="polite"></div>
+      <div class="modal-foot-btns">
+        <button type="button" id="copyCmdBtn">Copy Command</button>
+        <button type="button" class="accent-btn" id="execAdenaBtn">Execute via Adena</button>
       </div>
     </div>
-  </div>
-</div>
+  </dialog>
 
-<script>
-(function () {
-  const DEFAULT_PKG = "gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch";
-  const RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
-  const CHAIN_ID = "onyx-1";
-  const PAGE_LIMIT = 20;
-  const VALID_STATUSES = { open: "open", active: "active", disputed: "disputed", completed: "completed", cancelled: "cancelled" };
+  <script>
+  (function () {
+    const DEFAULT_PKG = "gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch";
+    const RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
+    const CHAIN_ID = "onyx-1";
+    const PAGE_LIMIT = 20;
+    const VALID_STATUSES = {
+      open: "open",
+      active: "active",
+      disputed: "disputed",
+      completed: "completed",
+      cancelled: "cancelled"
+    };
 
-  const nowSec = Math.floor(Date.now() / 1000);
-  const SAMPLE_DATA = {
-    stats: { totalDeals: 3, openDeals: 1, activeDeals: 1, disputedDeals: 0, completedDeals: 1, cancelledDeals: 0, totalDeposited: 18000000, totalReleased: 5000000, totalRefunded: 0 },
-    total: 3,
-    deals: [
-      {
-        id: 1,
-        title: "Build gno.land markdown indexer CLI",
-        client: "g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35",
-        worker: "",
-        arbiter: "g14me4pn5uedcns4czs7a0fprmznmcg0cgtvlwnx",
-        wasOpenBounty: true,
-        totalDeposited: 8000000,
-        remaining: 8000000,
-        createdAt: nowSec - 3600,
-        claimedAt: 0,
-        deadline: nowSec + 86400 * 5,
-        disputeDeadline: 0,
-        status: "Open",
-        milestones: [
-          { index: 0, title: "RPC client & parser", amount: 3000000, status: "Pending", deliverableRef: "" },
-          { index: 1, title: "CLI tests & README", amount: 5000000, status: "Pending", deliverableRef: "" }
+    const STATE_SPECS = {
+      Open: {
+        title: "Open Micro-Bounty",
+        summary: "Funded upfront with worker=\"\"; waiting for a contributor to claim before Deadline.",
+        rules: [
+          "ClaimDeal(dealID): assigns caller (excluding Client and Arbiter) and moves deal to Active.",
+          "CancelDeal(dealID): Client reclaims 100% of remaining ugnot while Open (including after ReclaimInactiveDeal).",
+          "RefundExpired(dealID): Client recovers funds once block time reaches Deadline."
         ]
       },
-      {
-        id: 2,
-        title: "Audit token vault invariants",
-        client: "g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35",
-        worker: "g1aktfrl9nktpscvq2mt0av0ez0psl45p5waffta",
-        arbiter: "g14me4pn5uedcns4czs7a0fprmznmcg0cgtvlwnx",
-        wasOpenBounty: false,
-        totalDeposited: 7000000,
-        remaining: 5000000,
-        createdAt: nowSec - 7200,
-        claimedAt: 0,
-        deadline: nowSec + 86400 * 3,
-        disputeDeadline: 0,
-        status: "Active",
-        milestones: [
-          { index: 0, title: "Threat model report", amount: 2000000, status: "Released", deliverableRef: "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi" },
-          { index: 1, title: "Foundry/gno PoC suite", amount: 5000000, status: "Submitted", deliverableRef: "https://github.com/example/vault-audit/pull/4" }
+      Active: {
+        title: "Active Milestone Escrow",
+        summary: "Worker assigned directly at CreateDeal or via ClaimDeal; milestones accept 0-based submissions.",
+        rules: [
+          "SubmitMilestone & ReleaseMilestone: Worker submits deliverables; Client pays completed units incrementally.",
+          "ReclaimInactiveDeal(dealID): if open bounty has zero Submitted/Released units past clamp((Deadline-CreatedAt)/2, 60s, 86400s), Client resets to Open.",
+          "RaiseDispute(dealID): requires Arbiter != \"\" and >=1 Submitted milestone (blocks zero-work ransom)."
         ]
       },
-      {
-        id: 3,
-        title: "Landing page copy & SVG diagram",
-        client: "g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35",
-        worker: "g1aktfrl9nktpscvq2mt0av0ez0psl45p5waffta",
-        arbiter: "",
-        wasOpenBounty: true,
-        totalDeposited: 3000000,
-        remaining: 0,
-        createdAt: nowSec - 86400,
-        claimedAt: nowSec - 82800,
-        deadline: nowSec - 3600,
-        disputeDeadline: 0,
-        status: "Completed",
-        milestones: [
-          { index: 0, title: "Final SVG & copy", amount: 3000000, status: "Released", deliverableRef: "commit:9a4c21f" }
+      Disputed: {
+        title: "Disputed (Arbiter or 7-Day Fallback)",
+        summary: "Frozen state entered via RaiseDispute; Pending milestones always stay reserved for Client refund.",
+        rules: [
+          "ResolveDispute(dealID, workerWins): Arbiter releases Submitted milestones to Worker (true) or Client (false); Pending refunds to Client.",
+          "ResolveDisputeTimeout(dealID): after +7 days, Client or Worker settles Submitted 50/50 (odd 1 ugnot to Client) and Pending 100% to Client."
+        ]
+      },
+      Completed: {
+        title: "Completed (Zero Remaining Escrow)",
+        summary: "Terminal state reached when remaining ugnot == 0 and at least one milestone was Released.",
+        rules: [
+          "Exact conservation holds: TotalReleased + TotalRefunded for the deal equals TotalDeposited.",
+          "Can be reached by full ReleaseMilestone payouts or partial Arbiter/Timeout resolution."
+        ]
+      },
+      Cancelled: {
+        title: "Cancelled (Full Client Refund)",
+        summary: "Terminal state reached when remaining ugnot == 0 and zero milestones were Released.",
+        rules: [
+          "Reached via CancelDeal on an Open deal, RefundExpired with 0 released, or ResolveDispute(workerWins=false) with 0 released.",
+          "100% of deposited ugnot returns to the Client account."
         ]
       }
-    ]
-  };
+    };
 
-  let state = { data: SAMPLE_DATA, filter: "ALL", search: "", offset: 0, adenaAddress: "" };
-  let activeAction = null;
+    const nowSec = Math.floor(Date.now() / 1000);
+    const SAMPLE_DATA = {
+      stats: { totalDeals: 3, openDeals: 1, activeDeals: 1, disputedDeals: 0, completedDeals: 1, cancelledDeals: 0, totalDeposited: 11000000, totalReleased: 3000000, totalRefunded: 0 },
+      total: 3,
+      deals: [
+        {
+          id: 3,
+          title: "Preview Snapshot: RPC Unavailable",
+          client: "g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35",
+          worker: "",
+          arbiter: "g14me4pn5uedcns4czs7a0fprmznmcg0cgtvlwnx",
+          wasOpenBounty: true,
+          totalDeposited: 5000000,
+          remaining: 5000000,
+          createdAt: nowSec - 3600,
+          claimedAt: 0,
+          deadline: nowSec + 86400 * 30,
+          disputeDeadline: 0,
+          status: "Open",
+          milestones: [
+            { index: 0, title: "Prototype deliverable", amount: 2000000, status: "Pending", deliverableRef: "" },
+            { index: 1, title: "Tests & docs", amount: 3000000, status: "Pending", deliverableRef: "" }
+          ]
+        }
+      ]
+    };
 
-  function esc(str) {
-    return String(str == null ? "" : str)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  }
-  function fmtGnot(ugnot) {
-    return (Number(ugnot || 0) / 1000000).toLocaleString(undefined, { maximumFractionDigits: 6 }) + " GNOT";
-  }
-  function shortAddr(a) {
-    if (!a) return "Open (unclaimed)";
-    return a.length > 16 ? a.slice(0, 8) + "..." + a.slice(-6) : a;
-  }
-  function fmtDate(ts) {
-    if (!ts) return "-";
-    return new Date(Number(ts) * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
-  }
-  function hexEncode(s) {
-    const bytes = new TextEncoder().encode(s);
-    return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-  }
-  function decodeBase64Utf8(b64) {
-    const bin = atob(b64);
-    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
-  }
-  function shellQuote(v) {
-    return "'" + String(v).replace(/'/g, "'\\''") + "'";
-  }
-  function normalizeUgnot(raw) {
-    const clean = String(raw || "").trim().replace(/ugnot$/i, "").trim();
-    if (!clean) return { valid: true, value: "" };
-    if (!/^[1-9]\d*$/.test(clean)) return { valid: false, value: "" };
-    return { valid: true, value: clean + "ugnot" };
-  }
+    let state = { data: SAMPLE_DATA, filter: "ALL", search: "", offset: 0, selectedState: "Open", adenaAddress: "" };
+    let activeAction = null;
+    const modal = document.getElementById("actionModal");
 
-  async function loadFromChain() {
-    const pkgPath = document.getElementById("realmPathInput").value.trim() || DEFAULT_PKG;
-    document.getElementById("gnowebLink").href = "https://onyx.testnets.gno.land/" + pkgPath.replace(/^gno\.land\//, "");
-
-    try {
-      const stRes = await fetch(RPC_URL + "/status");
-      if (!stRes.ok) throw new Error("HTTP " + stRes.status);
-      const stJson = await stRes.json();
-      const height = stJson?.result?.sync_info?.latest_block_height || "?";
-      document.getElementById("netDot").classList.add("live");
-      document.getElementById("netStatus").textContent = "Onyx (" + CHAIN_ID + ") · Block #" + height;
-    } catch (_) {
-      document.getElementById("netDot").classList.remove("live");
-      document.getElementById("netStatus").textContent = "Onyx RPC offline";
-    }
-
-    try {
-      const query = pkgPath + ".ExportDealsJSON(" + state.offset + ", " + PAGE_LIMIT + ")";
-      const url = RPC_URL + '/abci_query?path=%22vm%2Fqeval%22&data=0x' + hexEncode(query);
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const json = await res.json();
-      const resp = json?.result?.response;
-      if (resp?.ResponseBase?.Error) throw new Error(resp.ResponseBase.Error.message || "RPC error");
-      const b64 = resp?.ResponseBase?.Data || resp?.Value;
-      if (!b64) throw new Error("Realm not deployed at " + pkgPath);
-      const decoded = decodeBase64Utf8(b64).trim();
-      let rawStr = decoded;
-      if (decoded.startsWith('("') || decoded.startsWith('"')) {
-        const match = decoded.match(/^\(?("(?:\\.|[^"\\])*")/);
-        if (!match) throw new Error("Unexpected qeval string tuple");
-        rawStr = JSON.parse(match[1]);
-      } else {
-        const jsonStart = decoded.indexOf("{");
-        if (jsonStart === -1) throw new Error("Unexpected qeval return");
-        rawStr = decoded.slice(jsonStart);
+    let cachedSupportsDisplayTransition;
+    function canTransitionDisplay() {
+      if (cachedSupportsDisplayTransition !== undefined) return cachedSupportsDisplayTransition;
+      if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+        return false;
       }
-      state.data = JSON.parse(rawStr);
-      document.getElementById("dataModeLabel").textContent = "Live On-Chain Data:";
-      document.getElementById("dataModeDesc").textContent = "Loaded from " + pkgPath + " via Onyx vm/qeval";
-    } catch (err) {
-      state.data = SAMPLE_DATA;
-      document.getElementById("dataModeLabel").textContent = "Preview Snapshot:";
-      document.getElementById("dataModeDesc").textContent = "Showing sample deals (" + err.message + ")";
+      const probe = document.createElement("div");
+      probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = "none";
+      cachedSupportsDisplayTransition = getComputedStyle(probe).display === "block";
+      probe.remove();
+      return cachedSupportsDisplayTransition;
     }
-    render();
-  }
 
-  function render() {
-    const s = state.data.stats || {};
-    const statsCards = [
-      ["Total Deals", s.totalDeals || 0],
-      ["Open Bounties", s.openDeals || 0],
-      ["Active Deals", s.activeDeals || 0],
-      ["Disputed", s.disputedDeals || 0],
-      ["Completed", s.completedDeals || 0],
-      ["Cancelled", s.cancelledDeals || 0],
-      ["Total Escrowed", fmtGnot(s.totalDeposited || 0)],
-      ["Total Released", fmtGnot(s.totalReleased || 0)],
-      ["Total Refunded", fmtGnot(s.totalRefunded || 0)]
-    ];
-    document.getElementById("statsGrid").innerHTML = statsCards.map(([k, v]) =>
-      `<div class="stat-card"><div class="stat-label">${esc(k)}</div><div class="stat-val">${esc(v)}</div></div>`
-    ).join("");
+    function supportsTopLayerExit() {
+      return Boolean(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay());
+    }
 
-    const q = state.search.trim().toLowerCase();
-    const filtered = (state.data.deals || []).filter(d => {
-      if (state.filter !== "ALL" && d.status !== state.filter) return false;
-      if (!q) return true;
-      return String(d.id).includes(q) || (d.title || "").toLowerCase().includes(q) ||
-        (d.client || "").toLowerCase().includes(q) || (d.worker || "").toLowerCase().includes(q) ||
-        (d.arbiter || "").toLowerCase().includes(q);
+    async function closeTopLayer(element) {
+      if (!element.open) return;
+      if (!supportsTopLayerExit()) {
+        element.setAttribute("data-closing", "");
+        const animations = element.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map(a => a.finished)),
+            new Promise(r => setTimeout(r, 400))
+          ]);
+        }
+        if (!element.hasAttribute("data-closing")) return;
+        element.removeAttribute("data-closing");
+      }
+      element.close();
+    }
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e, dialogEl) => {
+        const r = dialogEl.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      modal.addEventListener("pointerdown", e => { pressedOutside = outside(e, modal); });
+      modal.addEventListener("pointerup", e => {
+        if (pressedOutside && outside(e, modal)) {
+          closeTopLayer(modal);
+        }
+      });
+    }
+
+    modal.addEventListener("cancel", e => {
+      e.preventDefault();
+      closeTopLayer(modal);
     });
 
-    const listEl = document.getElementById("dealsList");
-    if (!filtered.length) {
-      listEl.innerHTML = `<div class="deal-card" style="color:var(--muted);text-align:center;">No matching deals found.</div>`;
-    } else {
-      listEl.innerHTML = filtered.map(d => {
-        const safeId = Number.isInteger(Number(d.id)) ? Number(d.id) : 0;
-        const rawStatus = String(d.status || "open").toLowerCase();
-        const statusCls = "badge-" + (VALID_STATUSES[rawStatus] || "open");
-        const arbiterInfo = d.arbiter
-          ? `<code>${esc(shortAddr(d.arbiter))}</code>`
-          : `<span class="badge badge-warn">No Arbiter (client refunds after deadline)</span>`;
-        const msList = d.milestones || [];
-        const hasProgress = msList.some(m => m.status === "Submitted" || m.status === "Released");
-        const hasSubmitted = msList.some(m => m.status === "Submitted");
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
 
-        const msHtml = msList.map(m => {
-          const idx = Number.isInteger(Number(m.index)) ? Number(m.index) : 0;
-          const mCls = m.status === "Released" ? "badge-completed" : m.status === "Submitted" ? "badge-active" : m.status === "Refunded" ? "badge-cancelled" : "badge-open";
-          const quickBtns = [];
-          if (d.status === "Active" && (m.status === "Pending" || m.status === "Submitted")) {
-            quickBtns.push(`<button class="mini" data-act="SubmitMilestone" data-id="${safeId}" data-idx="${idx}">Submit #${idx}</button>`);
-            quickBtns.push(`<button class="mini" data-act="ReleaseMilestone" data-id="${safeId}" data-idx="${idx}">Release #${idx}</button>`);
-          }
-          return `<div class="ms-row">
-            <div class="ms-left">
-              <span class="badge ${mCls}">${esc(m.status)}</span>
-              <strong>#${idx} ${esc(m.title)}</strong>
-              ${m.deliverableRef ? `<span class="ms-ref">${esc(m.deliverableRef)}</span>` : ""}
-            </div>
-            <div class="ms-right">
-              <span style="font-weight:700;font-variant-numeric:tabular-nums;">${esc(fmtGnot(m.amount))}</span>
-              ${quickBtns.join("")}
-            </div>
-          </div>`;
-        }).join("");
+    function fmtGnot(ugnot) {
+      return (Number(ugnot || 0) / 1000000).toLocaleString("en-US", { maximumFractionDigits: 6 }) + " GNOT";
+    }
 
-        const btns = [];
-        if (d.status === "Open") {
-          btns.push(`<button data-act="ClaimDeal" data-id="${safeId}">Claim Bounty</button>`);
-          btns.push(`<button data-act="CancelDeal" data-id="${safeId}">Cancel Deal</button>`);
-          btns.push(`<button data-act="RefundExpired" data-id="${safeId}">Refund Expired</button>`);
-        }
-        if (d.status === "Active") {
-          btns.push(`<button data-act="SubmitMilestone" data-id="${safeId}">Submit Milestone</button>`);
-          btns.push(`<button data-act="ReleaseMilestone" data-id="${safeId}">Release Milestone</button>`);
-          if (d.wasOpenBounty && !hasProgress) {
-            btns.push(`<button data-act="ReclaimInactiveDeal" data-id="${safeId}">Reclaim Inactive</button>`);
-          }
-          if (d.arbiter && hasSubmitted) {
-            btns.push(`<button data-act="RaiseDispute" data-id="${safeId}">Raise Dispute</button>`);
-          }
-          btns.push(`<button data-act="RefundExpired" data-id="${safeId}">Refund Expired</button>`);
-        }
-        if (d.status === "Disputed") {
-          btns.push(`<button data-act="ResolveDispute" data-id="${safeId}">Resolve (Arbiter)</button>`);
-          btns.push(`<button data-act="ResolveDisputeTimeout" data-id="${safeId}">Timeout 50/50 Fallback</button>`);
-        }
+    function shortAddr(a) {
+      if (!a) return "Open (unclaimed)";
+      return a.length > 16 ? a.slice(0, 8) + "..." + a.slice(-6) : a;
+    }
 
-        return `<article class="deal-card">
-          <div class="deal-top">
-            <div>
+    function fmtDate(ts) {
+      if (!ts) return "-";
+      return new Date(Number(ts) * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    }
+
+    function hexEncode(s) {
+      const bytes = new TextEncoder().encode(s);
+      return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function shellQuote(v) {
+      return "'" + String(v).replace(/'/g, "'\\''") + "'";
+    }
+
+    function normalizeUgnot(raw) {
+      const clean = String(raw || "").trim().replace(/ugnot$/i, "").trim();
+      if (!clean) return { valid: true, value: "" };
+      if (!/^[1-9]\d*$/.test(clean)) return { valid: false, value: "" };
+      return { valid: true, value: clean + "ugnot" };
+    }
+
+    function renderDeliverable(ref) {
+      if (!ref) return "";
+      if (/^https?:\/\//i.test(ref)) {
+        return `<a class="ms-ref" href="${esc(ref)}" target="_blank" rel="noopener noreferrer">${esc(ref)} &#8599;</a>`;
+      }
+      return `<span class="ms-ref">${esc(ref)}</span>`;
+    }
+
+    function renderStateSpec() {
+      const st = state.selectedState;
+      const spec = STATE_SPECS[st] || STATE_SPECS.Open;
+      document.querySelectorAll(".state-node").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.state === st);
+      });
+      document.getElementById("specTitle").textContent = spec.title;
+      document.getElementById("specSummary").textContent = spec.summary;
+      document.getElementById("specFilterBtn").textContent = "Filter Ledger: " + st;
+      document.getElementById("specRules").innerHTML = spec.rules.map(r => `<li>${esc(r)}</li>`).join("");
+    }
+
+    async function loadFromChain() {
+      const pkgPath = document.getElementById("realmPathInput").value.trim() || DEFAULT_PKG;
+      document.getElementById("gnowebLink").href = "https://onyx.testnets.gno.land/" + pkgPath.replace(/^gno\.land\//, "");
+
+      try {
+        const stRes = await fetch(RPC_URL + "/status");
+        if (!stRes.ok) throw new Error("HTTP " + stRes.status);
+        const stJson = await stRes.json();
+        const height = stJson?.result?.sync_info?.latest_block_height || "?";
+        document.getElementById("netDot").classList.add("live");
+        document.getElementById("netStatus").textContent = "Onyx (" + CHAIN_ID + ") · Block #" + height;
+      } catch (err) {
+        console.warn("Onyx status RPC check failed:", err);
+        document.getElementById("netDot").classList.remove("live");
+        document.getElementById("netStatus").textContent = "Onyx RPC offline";
+      }
+
+      try {
+        const query = pkgPath + ".ExportDealsJSON(" + state.offset + ", " + PAGE_LIMIT + ")";
+        const url = RPC_URL + '/abci_query?path=%22vm%2Fqeval%22&data=0x' + hexEncode(query);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        const resp = json?.result?.response;
+        if (resp?.ResponseBase?.Error) throw new Error(resp.ResponseBase.Error.message || "RPC error");
+        const b64 = resp?.ResponseBase?.Data || resp?.Value;
+        if (!b64) throw new Error("Realm not deployed at " + pkgPath);
+        const decoded = decodeBase64Utf8(b64).trim();
+        let rawStr = decoded;
+        if (decoded.startsWith('("') || decoded.startsWith('"')) {
+          const match = decoded.match(/^\(?("(?:\\.|[^"\\])*")/);
+          if (!match) throw new Error("Unexpected qeval string tuple");
+          rawStr = JSON.parse(match[1]);
+        } else {
+          const jsonStart = decoded.indexOf("{");
+          if (jsonStart === -1) throw new Error("Unexpected qeval return");
+          rawStr = decoded.slice(jsonStart);
+        }
+        state.data = JSON.parse(rawStr);
+        document.getElementById("dataModeLabel").textContent = "Live On-Chain Data:";
+        document.getElementById("dataModeDesc").textContent = "Loaded from " + pkgPath + " via Onyx vm/qeval";
+      } catch (err) {
+        state.data = SAMPLE_DATA;
+        document.getElementById("dataModeLabel").textContent = "Preview Snapshot:";
+        document.getElementById("dataModeDesc").textContent = "Showing sample snapshot (" + err.message + ")";
+      }
+      render();
+    }
+
+    function render() {
+      const s = state.data.stats || {};
+      const dep = Number(s.totalDeposited || 0);
+      const rel = Number(s.totalReleased || 0);
+      const ref = Number(s.totalRefunded || 0);
+      const locked = Math.max(0, dep - rel - ref);
+
+      document.getElementById("dealCountSummary").textContent =
+        `${Number(s.totalDeals || 0)} deals · ${Number(s.openDeals || 0)} open · ${Number(s.completedDeals || 0)} completed`;
+
+      document.getElementById("ledgerGrid").innerHTML = [
+        ["Total Deposited", fmtGnot(dep), ""],
+        ["Total Released", fmtGnot(rel), "ok"],
+        ["Total Refunded", fmtGnot(ref), ""],
+        ["Escrow Remaining", fmtGnot(locked), "accent"]
+      ].map(([k, v, cls]) =>
+        `<div class="ledger-cell"><div class="cell-label">${esc(k)}</div><div class="cell-value ${cls}">${esc(v)}</div></div>`
+      ).join("");
+
+      const denom = dep > 0 ? dep : 1;
+      document.getElementById("barRel").style.width = ((rel / denom) * 100).toFixed(2) + "%";
+      document.getElementById("barRef").style.width = ((ref / denom) * 100).toFixed(2) + "%";
+      document.getElementById("barLock").style.width = ((locked / denom) * 100).toFixed(2) + "%";
+      document.getElementById("conservationNote").textContent =
+        `Released ${fmtGnot(rel)} + Refunded ${fmtGnot(ref)} + Remaining ${fmtGnot(locked)} = ${fmtGnot(dep)}`;
+
+      document.getElementById("cntOpen").textContent = `${Number(s.openDeals || 0)} deals`;
+      document.getElementById("cntActive").textContent = `${Number(s.activeDeals || 0)} deals`;
+      document.getElementById("cntDisputed").textContent = `${Number(s.disputedDeals || 0)} deals`;
+      document.getElementById("cntCompleted").textContent = `${Number(s.completedDeals || 0)} deals`;
+      document.getElementById("cntCancelled").textContent = `${Number(s.cancelledDeals || 0)} deals`;
+
+      const pkgPath = document.getElementById("realmPathInput").value.trim() || DEFAULT_PKG;
+      const gnowebBase = "https://onyx.testnets.gno.land/" + pkgPath.replace(/^gno\.land\//, "");
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = (state.data.deals || []).filter(d => {
+        if (state.filter !== "ALL" && d.status !== state.filter) return false;
+        if (!q) return true;
+        return String(d.id).includes(q) ||
+          (d.title || "").toLowerCase().includes(q) ||
+          (d.client || "").toLowerCase().includes(q) ||
+          (d.worker || "").toLowerCase().includes(q) ||
+          (d.arbiter || "").toLowerCase().includes(q);
+      });
+
+      const listEl = document.getElementById("dealsList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="deal-card" style="color:var(--ink-muted);text-align:center;">No matching deals found.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(d => {
+          const safeId = Number.isInteger(Number(d.id)) ? Number(d.id) : 0;
+          const rawStatus = String(d.status || "open").toLowerCase();
+          const statusCls = "badge-" + (VALID_STATUSES[rawStatus] || "open");
+          const arbiterInfo = d.arbiter
+            ? `<code>${esc(shortAddr(d.arbiter))}</code>`
+            : `<span class="badge badge-warn">No Arbiter</span>`;
+          const msList = d.milestones || [];
+          const hasProgress = msList.some(m => m.status === "Submitted" || m.status === "Released");
+          const hasSubmitted = msList.some(m => m.status === "Submitted");
+
+          const msHtml = msList.map(m => {
+            const idx = Number.isInteger(Number(m.index)) ? Number(m.index) : 0;
+            const mCls = m.status === "Released"
+              ? "badge-completed"
+              : m.status === "Submitted"
+                ? "badge-active"
+                : m.status === "Refunded"
+                  ? "badge-cancelled"
+                  : "badge-open";
+            const quickBtns = [];
+            if (d.status === "Active" && (m.status === "Pending" || m.status === "Submitted")) {
+              quickBtns.push(`<button type="button" class="mini" data-act="SubmitMilestone" data-id="${safeId}" data-idx="${idx}">Submit #${idx}</button>`);
+              quickBtns.push(`<button type="button" class="mini" data-act="ReleaseMilestone" data-id="${safeId}" data-idx="${idx}">Release #${idx}</button>`);
+            }
+            return `<div class="ms-row">
+              <div class="ms-left">
+                <span class="badge ${mCls}">${esc(m.status)}</span>
+                <span class="ms-index">#${idx}</span>
+                <strong>${esc(m.title)}</strong>
+                ${renderDeliverable(m.deliverableRef)}
+              </div>
+              <div class="ms-right">
+                <strong>${esc(fmtGnot(m.amount))}</strong>
+                ${quickBtns.join("")}
+              </div>
+            </div>`;
+          }).join("");
+
+          const btns = [];
+          if (d.status === "Open") {
+            btns.push(`<button type="button" data-act="ClaimDeal" data-id="${safeId}">Claim Bounty</button>`);
+            btns.push(`<button type="button" data-act="CancelDeal" data-id="${safeId}">Cancel Deal</button>`);
+            btns.push(`<button type="button" data-act="RefundExpired" data-id="${safeId}">Refund Expired</button>`);
+          }
+          if (d.status === "Active") {
+            btns.push(`<button type="button" data-act="SubmitMilestone" data-id="${safeId}">Submit Milestone</button>`);
+            btns.push(`<button type="button" data-act="ReleaseMilestone" data-id="${safeId}">Release Milestone</button>`);
+            if (d.wasOpenBounty && !hasProgress) {
+              btns.push(`<button type="button" data-act="ReclaimInactiveDeal" data-id="${safeId}">Reclaim Inactive</button>`);
+            }
+            if (d.arbiter && hasSubmitted) {
+              btns.push(`<button type="button" data-act="RaiseDispute" data-id="${safeId}">Raise Dispute</button>`);
+            }
+            btns.push(`<button type="button" data-act="RefundExpired" data-id="${safeId}">Refund Expired</button>`);
+          }
+          if (d.status === "Disputed") {
+            btns.push(`<button type="button" data-act="ResolveDispute" data-id="${safeId}">Resolve (Arbiter)</button>`);
+            btns.push(`<button type="button" data-act="ResolveDisputeTimeout" data-id="${safeId}">Timeout 50/50 Fallback</button>`);
+          }
+
+          return `<article class="deal-card" data-deal-id="${safeId}">
+            <div class="deal-top">
               <div class="deal-title">
-                <span class="deal-id">#${safeId}</span>
+                <span class="deal-id">#${String(safeId).padStart(2, "0")}</span>
                 <span>${esc(d.title)}</span>
                 <span class="badge ${statusCls}">${esc(d.status)}</span>
-                ${d.wasOpenBounty ? `<span class="badge badge-open">Open Bounty</span>` : ""}
+                ${d.wasOpenBounty ? `<span class="badge">Open Bounty</span>` : ""}
+              </div>
+              <div class="amount-box">
+                <div class="amount-main">${esc(fmtGnot(d.remaining))} remaining</div>
+                <div class="amount-sub">of ${esc(fmtGnot(d.totalDeposited))} deposited</div>
               </div>
             </div>
-            <div class="amount-box">
-              <div class="amount-main">${esc(fmtGnot(d.remaining))} left</div>
-              <div class="amount-sub">of ${esc(fmtGnot(d.totalDeposited))}</div>
+            <div class="meta-grid">
+              <div>Client: <code>${esc(shortAddr(d.client))}</code></div>
+              <div>Worker: <code>${esc(shortAddr(d.worker))}</code></div>
+              <div>Arbiter: ${arbiterInfo}</div>
+              <div>Deadline: <code>${esc(fmtDate(d.deadline))}</code></div>
+              <div>Created: <code>${esc(fmtDate(d.createdAt))}</code></div>
+              ${d.claimedAt ? `<div>Claimed: <code>${esc(fmtDate(d.claimedAt))}</code></div>` : ""}
+              ${d.disputeDeadline ? `<div>Dispute Timeout: <code>${esc(fmtDate(d.disputeDeadline))}</code></div>` : ""}
             </div>
-          </div>
-          <div class="meta-grid">
-            <div>Client: <code>${esc(shortAddr(d.client))}</code></div>
-            <div>Worker: <code>${esc(shortAddr(d.worker))}</code></div>
-            <div>Arbiter: ${arbiterInfo}</div>
-            <div>Deadline: <code>${esc(fmtDate(d.deadline))}</code></div>
-            <div>Created: <code>${esc(fmtDate(d.createdAt))}</code></div>
-            ${d.claimedAt ? `<div>Claimed: <code>${esc(fmtDate(d.claimedAt))}</code></div>` : ""}
-            ${d.disputeDeadline ? `<div>Dispute Timeout: <code>${esc(fmtDate(d.disputeDeadline))}</code></div>` : ""}
-          </div>
-          <div class="milestones">${msHtml}</div>
-          <div class="deal-actions">${btns.join("")}</div>
-        </article>`;
-      }).join("");
-    }
+            <div class="milestones">${msHtml}</div>
+            <div class="deal-actions">
+              <div class="deal-btn-group">${btns.join("")}</div>
+              <a class="deal-ext-link" href="${esc(gnowebBase)}:deal/${safeId}" target="_blank" rel="noopener noreferrer">View on gnoweb &#8599;</a>
+            </div>
+          </article>`;
+        }).join("");
+      }
 
-    const total = Number(state.data.total || 0);
-    const pagerEl = document.getElementById("pagerBar");
-    if (total > PAGE_LIMIT) {
-      const page = Math.floor(state.offset / PAGE_LIMIT) + 1;
-      const pages = Math.ceil(total / PAGE_LIMIT);
-      pagerEl.innerHTML = `
-        <button id="prevPageBtn" ${state.offset <= 0 ? "disabled" : ""}>&larr; Newer</button>
-        <span>Page ${page} of ${pages} (${total} total deals)</span>
-        <button id="nextPageBtn" ${state.offset + PAGE_LIMIT >= total ? "disabled" : ""}>Older &rarr;</button>`;
-      document.getElementById("prevPageBtn")?.addEventListener("click", () => { state.offset = Math.max(0, state.offset - PAGE_LIMIT); loadFromChain(); });
-      document.getElementById("nextPageBtn")?.addEventListener("click", () => { state.offset += PAGE_LIMIT; loadFromChain(); });
-    } else {
-      pagerEl.innerHTML = "";
-    }
-  }
-
-  const ACTION_SPECS = {
-    CreateDeal: {
-      title: "Create Deal / Open Bounty",
-      note: "Amounts are in ugnot (1 GNOT = 1,000,000 ugnot). Leaving Arbiter empty allows Client to refund even Submitted milestones after Deadline.",
-      fields: [
-        ["title", "Deal Title (<= 80 runes)", "Build audit checklist"],
-        ["worker", "Worker g1 address (empty = open micro-bounty)", ""],
-        ["arbiter", "Arbiter g1 address (optional)", ""],
-        ["durationMinutes", "Duration (minutes, 1..525600)", "1440"],
-        ["milestoneTitles", "Milestone Titles (separated by |)", "Spec & tests|Final PR"],
-        ["milestoneAmounts", "Milestone Amounts in ugnot (separated by ,)", "1000000,2000000"],
-        ["sendUgnot", "Total ugnot to attach (integer, e.g. 3000000)", "3000000"]
-      ],
-      args: v => [v.title, v.worker, v.arbiter, v.durationMinutes, v.milestoneTitles, v.milestoneAmounts],
-      send: v => normalizeUgnot(v.sendUgnot)
-    },
-    ClaimDeal: { title: "Claim Open Bounty", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
-    CancelDeal: { title: "Cancel Open Deal", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
-    ReclaimInactiveDeal: { title: "Reclaim Inactive Bounty", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
-    SubmitMilestone: {
-      title: "Submit Milestone Deliverable",
-      fields: [["dealID", "Deal ID", "1"], ["milestoneIdx", "Milestone Index (0-based, matches #0, #1...)", "0"], ["deliverableRef", "Deliverable URL / Commit / CID", "https://github.com/org/repo/pull/1"]],
-      args: v => [v.dealID, v.milestoneIdx, v.deliverableRef]
-    },
-    ReleaseMilestone: {
-      title: "Release Milestone Payout",
-      fields: [["dealID", "Deal ID", "1"], ["milestoneIdx", "Milestone Index (0-based, matches #0, #1...)", "0"]],
-      args: v => [v.dealID, v.milestoneIdx]
-    },
-    RefundExpired: { title: "Refund Expired Milestones", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
-    RaiseDispute: { title: "Raise Dispute (requires >=1 Submitted milestone)", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
-    ResolveDispute: {
-      title: "Resolve Dispute (Arbiter Only)",
-      note: "Pending milestones always refund to Client. workerWins=true pays Submitted milestones to Worker; false refunds them to Client.",
-      fields: [["dealID", "Deal ID", "1"], ["workerWins", "Pay Submitted Milestones to Worker? (true/false)", "true"]],
-      args: v => [v.dealID, v.workerWins]
-    },
-    ResolveDisputeTimeout: {
-      title: "Resolve Dispute via 7-Day Timeout Fallback",
-      note: "Pending milestones refund 100% to Client. Submitted milestones split 50/50 (odd 1 ugnot remainder goes to Client).",
-      fields: [["dealID", "Deal ID", "1"]],
-      args: v => [v.dealID]
-    }
-  };
-
-  function openActionModal(funcName, dealId, milestoneIdx) {
-    const spec = ACTION_SPECS[funcName];
-    if (!spec) return;
-    activeAction = { funcName, spec };
-    document.getElementById("modalTitle").textContent = spec.title;
-    const noteEl = document.getElementById("modalNote");
-    if (spec.note) {
-      noteEl.textContent = spec.note;
-      noteEl.style.display = "block";
-    } else {
-      noteEl.style.display = "none";
-    }
-    const toastEl = document.getElementById("modalToast");
-    toastEl.classList.remove("err");
-    toastEl.textContent = "";
-
-    document.getElementById("modalBody").innerHTML = spec.fields.map(([key, label, def]) => {
-      let val = def;
-      if (key === "dealID" && dealId != null) val = String(dealId);
-      if (key === "milestoneIdx" && milestoneIdx != null) val = String(milestoneIdx);
-      return `<label>${esc(label)}<input data-key="${esc(key)}" value="${esc(val)}" /></label>`;
-    }).join("");
-    document.getElementById("modalBody").querySelectorAll("input").forEach(inp => inp.addEventListener("input", updateCommand));
-    updateCommand();
-    document.getElementById("actionModal").classList.add("open");
-  }
-
-  function readModalValues() {
-    const out = {};
-    document.getElementById("modalBody").querySelectorAll("input").forEach(inp => { out[inp.dataset.key] = inp.value; });
-    return out;
-  }
-
-  function updateCommand() {
-    if (!activeAction) return;
-    const pkgPath = document.getElementById("realmPathInput").value.trim() || DEFAULT_PKG;
-    const vals = readModalValues();
-    const args = activeAction.spec.args(vals).map(a => "-args " + shellQuote(a)).join(" ");
-    let sendFlag = "";
-    const toastEl = document.getElementById("modalToast");
-    if (activeAction.spec.send) {
-      const s = activeAction.spec.send(vals);
-      if (!s.valid) {
-        toastEl.classList.add("err");
-        toastEl.textContent = "Invalid ugnot amount: enter positive integer digits only.";
+      const total = Number(state.data.total || 0);
+      const pagerEl = document.getElementById("pagerBar");
+      if (total > PAGE_LIMIT) {
+        const page = Math.floor(state.offset / PAGE_LIMIT) + 1;
+        const pages = Math.ceil(total / PAGE_LIMIT);
+        pagerEl.innerHTML = `
+          <button type="button" id="prevPageBtn" ${state.offset <= 0 ? "disabled" : ""}>&larr; Newer</button>
+          <span>Page ${page} of ${pages} (${total} total deals)</span>
+          <button type="button" id="nextPageBtn" ${state.offset + PAGE_LIMIT >= total ? "disabled" : ""}>Older &rarr;</button>`;
+        document.getElementById("prevPageBtn")?.addEventListener("click", () => {
+          state.offset = Math.max(0, state.offset - PAGE_LIMIT);
+          loadFromChain();
+        });
+        document.getElementById("nextPageBtn")?.addEventListener("click", () => {
+          state.offset += PAGE_LIMIT;
+          loadFromChain();
+        });
       } else {
-        toastEl.classList.remove("err");
-        if (toastEl.textContent.startsWith("Invalid ugnot")) toastEl.textContent = "";
-        if (s.value) sendFlag = " -send " + shellQuote(s.value);
+        pagerEl.innerHTML = "";
       }
     }
-    const caller = state.adenaAddress || "<YOUR_G1_ADDRESS>";
-    const cmd = `gnokey maketx call -pkgpath ${shellQuote(pkgPath)} -func ${shellQuote(activeAction.funcName)} ${args}${sendFlag} -gas-fee '1000000ugnot' -gas-wanted 20000000 -max-deposit '5000000ugnot' -chainid ${shellQuote(CHAIN_ID)} -remote ${shellQuote(RPC_URL)} ${shellQuote(caller)}`;
-    document.getElementById("cmdOutput").textContent = cmd;
-  }
 
-  async function ensureAdenaConnected() {
-    if (!window.adena) throw new Error("Adena wallet extension not detected.");
-    await window.adena.AddEstablish("Latch Escrow");
-    const acc = await window.adena.GetAccount();
-    state.adenaAddress = acc?.data?.address || "";
-    if (!state.adenaAddress) throw new Error("No Adena account address returned.");
-    document.getElementById("connectAdenaBtn").textContent = shortAddr(state.adenaAddress);
-    return state.adenaAddress;
-  }
-
-  document.getElementById("connectAdenaBtn").addEventListener("click", async () => {
-    try {
-      await ensureAdenaConnected();
-      updateCommand();
-    } catch (e) {
-      alert("Adena connection failed: " + (e.message || e));
-    }
-  });
-
-  document.getElementById("execAdenaBtn").addEventListener("click", async () => {
-    const toastEl = document.getElementById("modalToast");
-    if (!activeAction) return;
-    const pkgPath = document.getElementById("realmPathInput").value.trim() || DEFAULT_PKG;
-    const vals = readModalValues();
-    let sendStr = "";
-    if (activeAction.spec.send) {
-      const s = activeAction.spec.send(vals);
-      if (!s.valid) {
-        toastEl.classList.add("err");
-        toastEl.textContent = "Enter a valid positive integer ugnot amount.";
-        return;
+    const ACTION_SPECS = {
+      CreateDeal: {
+        title: "Create Deal / Open Bounty",
+        note: "Amounts use ugnot (1 GNOT = 1,000,000 ugnot). Leaving Arbiter empty allows Client to refund Submitted milestones after Deadline.",
+        fields: [
+          ["title", "Deal Title (<= 80 runes)", "Build audit checklist"],
+          ["worker", "Worker g1 address (empty = open micro-bounty)", ""],
+          ["arbiter", "Arbiter g1 address (optional)", ""],
+          ["durationMinutes", "Duration (minutes, 1..525600)", "1440"],
+          ["milestoneTitles", "Milestone Titles (separated by |)", "Spec & tests|Final PR"],
+          ["milestoneAmounts", "Milestone Amounts in ugnot (separated by ,)", "1000000,2000000"],
+          ["sendUgnot", "Total ugnot to attach (integer, e.g. 3000000)", "3000000"]
+        ],
+        args: v => [v.title, v.worker, v.arbiter, v.durationMinutes, v.milestoneTitles, v.milestoneAmounts],
+        send: v => normalizeUgnot(v.sendUgnot)
+      },
+      ClaimDeal: { title: "Claim Open Bounty", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
+      CancelDeal: { title: "Cancel Open Deal", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
+      ReclaimInactiveDeal: { title: "Reclaim Inactive Bounty", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
+      SubmitMilestone: {
+        title: "Submit Milestone Deliverable",
+        fields: [
+          ["dealID", "Deal ID", "1"],
+          ["milestoneIdx", "Milestone Index (0-based, matches #0, #1...)", "0"],
+          ["deliverableRef", "Deliverable URL / Commit / CID", "https://github.com/org/repo/pull/1"]
+        ],
+        args: v => [v.dealID, v.milestoneIdx, v.deliverableRef]
+      },
+      ReleaseMilestone: {
+        title: "Release Milestone Payout",
+        fields: [["dealID", "Deal ID", "1"], ["milestoneIdx", "Milestone Index (0-based, matches #0, #1...)", "0"]],
+        args: v => [v.dealID, v.milestoneIdx]
+      },
+      RefundExpired: { title: "Refund Expired Milestones", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
+      RaiseDispute: { title: "Raise Dispute (>=1 Submitted milestone)", fields: [["dealID", "Deal ID", "1"]], args: v => [v.dealID] },
+      ResolveDispute: {
+        title: "Resolve Dispute (Arbiter Only)",
+        note: "Pending milestones refund to Client. workerWins=true pays Submitted milestones to Worker; false refunds them to Client.",
+        fields: [["dealID", "Deal ID", "1"], ["workerWins", "Pay Submitted Milestones to Worker? (true/false)", "true"]],
+        args: v => [v.dealID, v.workerWins]
+      },
+      ResolveDisputeTimeout: {
+        title: "Resolve Dispute via 7-Day Timeout Fallback",
+        note: "Pending milestones refund 100% to Client. Submitted milestones split 50/50 (odd 1 ugnot remainder goes to Client).",
+        fields: [["dealID", "Deal ID", "1"]],
+        args: v => [v.dealID]
       }
-      sendStr = s.value;
-    }
-    try {
-      const caller = state.adenaAddress || await ensureAdenaConnected();
-      const res = await window.adena.DoContract({
-        messages: [{
-          type: "/vm.m_call",
-          value: {
-            caller: caller,
-            send: sendStr,
-            pkg_path: pkgPath,
-            func: activeAction.funcName,
-            args: activeAction.spec.args(vals).map(String)
-          }
-        }],
-        gasFee: 1000000,
-        gasWanted: 5000000
-      });
+    };
+
+    function openActionModal(funcName, dealId, milestoneIdx) {
+      const spec = ACTION_SPECS[funcName];
+      if (!spec) return;
+      activeAction = { funcName, spec };
+      document.getElementById("modalTitle").textContent = spec.title;
+      const noteEl = document.getElementById("modalNote");
+      if (spec.note) {
+        noteEl.textContent = spec.note;
+        noteEl.style.display = "block";
+      } else {
+        noteEl.style.display = "none";
+      }
+      const toastEl = document.getElementById("modalToast");
       toastEl.classList.remove("err");
-      toastEl.textContent = res?.status === "success" ? "Transaction broadcast!" : (res?.message || "Submitted");
-      if (res?.status === "success") {
-        await loadFromChain();
-      }
-    } catch (e) {
-      toastEl.classList.add("err");
-      toastEl.textContent = "Error: " + (e.message || e);
+      toastEl.textContent = "";
+
+      document.getElementById("modalBody").innerHTML = spec.fields.map(([key, label, def], idx) => {
+        let val = def;
+        if (key === "dealID" && dealId != null) val = String(dealId);
+        if (key === "milestoneIdx" && milestoneIdx != null) val = String(milestoneIdx);
+        const auto = idx === 0 ? " autofocus" : "";
+        return `<label>${esc(label)}<input data-key="${esc(key)}" value="${esc(val)}"${auto} /></label>`;
+      }).join("");
+      document.getElementById("modalBody").querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("input", updateCommand);
+      });
+      updateCommand();
+      modal.removeAttribute("data-closing");
+      modal.showModal();
     }
-  });
 
-  document.getElementById("copyCmdBtn").addEventListener("click", async () => {
-    const toastEl = document.getElementById("modalToast");
-    await navigator.clipboard.writeText(document.getElementById("cmdOutput").textContent);
-    toastEl.classList.remove("err");
-    toastEl.textContent = "Copied!";
-  });
-  document.getElementById("newDealBtn").addEventListener("click", () => openActionModal("CreateDeal"));
-  document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("actionModal").classList.remove("open"));
-  document.getElementById("reloadBtn").addEventListener("click", () => { state.offset = 0; loadFromChain(); });
-  document.getElementById("realmPathInput").addEventListener("keydown", e => {
-    if (e.key === "Enter") { state.offset = 0; loadFromChain(); }
-  });
-  document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; render(); });
-  document.getElementById("statusTabs").addEventListener("click", e => {
-    const btn = e.target.closest(".tab");
-    if (!btn) return;
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    btn.classList.add("active");
-    state.filter = btn.dataset.filter;
-    render();
-  });
-  document.getElementById("dealsList").addEventListener("click", e => {
-    const btn = e.target.closest("button[data-act]");
-    if (!btn) return;
-    openActionModal(btn.dataset.act, btn.dataset.id, btn.dataset.idx);
-  });
+    function readModalValues() {
+      const out = {};
+      document.getElementById("modalBody").querySelectorAll("input").forEach(inp => {
+        out[inp.dataset.key] = inp.value;
+      });
+      return out;
+    }
 
-  loadFromChain();
-})();
-</script>
+    function updateCommand() {
+      if (!activeAction) return;
+      const pkgPath = document.getElementById("realmPathInput").value.trim() || DEFAULT_PKG;
+      const vals = readModalValues();
+      const args = activeAction.spec.args(vals).map(a => "-args " + shellQuote(a)).join(" ");
+      let sendFlag = "";
+      const toastEl = document.getElementById("modalToast");
+      if (activeAction.spec.send) {
+        const s = activeAction.spec.send(vals);
+        if (!s.valid) {
+          toastEl.classList.add("err");
+          toastEl.textContent = "Invalid ugnot amount: enter positive integer digits only.";
+        } else {
+          toastEl.classList.remove("err");
+          if (toastEl.textContent.startsWith("Invalid ugnot")) toastEl.textContent = "";
+          if (s.value) sendFlag = " -send " + shellQuote(s.value);
+        }
+      }
+      const caller = state.adenaAddress || "<YOUR_G1_ADDRESS>";
+      const cmd = `gnokey maketx call -pkgpath ${shellQuote(pkgPath)} -func ${shellQuote(activeAction.funcName)} ${args}${sendFlag} -gas-fee '1000000ugnot' -gas-wanted 20000000 -max-deposit '5000000ugnot' -chainid ${shellQuote(CHAIN_ID)} -remote ${shellQuote(RPC_URL)} ${shellQuote(caller)}`;
+      document.getElementById("cmdOutput").textContent = cmd;
+    }
+
+    async function ensureAdenaConnected() {
+      if (!window.adena) throw new Error("Adena wallet extension not detected.");
+      await window.adena.AddEstablish("Latch Escrow");
+      const acc = await window.adena.GetAccount();
+      state.adenaAddress = acc?.data?.address || "";
+      if (!state.adenaAddress) throw new Error("No Adena account address returned.");
+      document.getElementById("connectAdenaBtn").textContent = shortAddr(state.adenaAddress);
+      return state.adenaAddress;
+    }
+
+    document.getElementById("connectAdenaBtn").addEventListener("click", async () => {
+      try {
+        await ensureAdenaConnected();
+        updateCommand();
+      } catch (err) {
+        alert("Adena connection failed: " + (err.message || err));
+      }
+    });
+
+    document.getElementById("execAdenaBtn").addEventListener("click", async () => {
+      const toastEl = document.getElementById("modalToast");
+      if (!activeAction) return;
+      const pkgPath = document.getElementById("realmPathInput").value.trim() || DEFAULT_PKG;
+      const vals = readModalValues();
+      let sendStr = "";
+      if (activeAction.spec.send) {
+        const s = activeAction.spec.send(vals);
+        if (!s.valid) {
+          toastEl.classList.add("err");
+          toastEl.textContent = "Enter a valid positive integer ugnot amount.";
+          return;
+        }
+        sendStr = s.value;
+      }
+      try {
+        const caller = state.adenaAddress || await ensureAdenaConnected();
+        const res = await window.adena.DoContract({
+          messages: [{
+            type: "/vm.m_call",
+            value: {
+              caller,
+              send: sendStr,
+              pkg_path: pkgPath,
+              func: activeAction.funcName,
+              args: activeAction.spec.args(vals).map(String)
+            }
+          }],
+          gasFee: 1000000,
+          gasWanted: 20000000
+        });
+        toastEl.classList.remove("err");
+        toastEl.textContent = res?.status === "success" ? "Transaction broadcast!" : (res?.message || "Submitted");
+        if (res?.status === "success") {
+          await loadFromChain();
+        }
+      } catch (err) {
+        toastEl.classList.add("err");
+        toastEl.textContent = "Error: " + (err.message || err);
+      }
+    });
+
+    document.getElementById("copyCmdBtn").addEventListener("click", async () => {
+      const toastEl = document.getElementById("modalToast");
+      await navigator.clipboard.writeText(document.getElementById("cmdOutput").textContent);
+      toastEl.classList.remove("err");
+      toastEl.textContent = "Copied!";
+    });
+
+    document.getElementById("newDealBtn").addEventListener("click", () => openActionModal("CreateDeal"));
+    document.getElementById("closeModalBtn").addEventListener("click", () => closeTopLayer(modal));
+    document.getElementById("reloadBtn").addEventListener("click", () => { state.offset = 0; loadFromChain(); });
+    document.getElementById("realmPathInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") { state.offset = 0; loadFromChain(); }
+    });
+    document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; render(); });
+    document.getElementById("statusTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      state.filter = btn.dataset.filter;
+      render();
+    });
+    document.getElementById("stateNodes").addEventListener("click", e => {
+      const node = e.target.closest(".state-node");
+      if (!node) return;
+      state.selectedState = node.dataset.state;
+      renderStateSpec();
+    });
+    document.getElementById("specFilterBtn").addEventListener("click", () => {
+      state.filter = state.selectedState;
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.filter === state.selectedState);
+      });
+      render();
+    });
+    document.getElementById("dealsList").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      openActionModal(btn.dataset.act, btn.dataset.id, btn.dataset.idx);
+    });
+
+    renderStateSpec();
+    loadFromChain();
+  })();
+  </script>
 </body>
 </html>
