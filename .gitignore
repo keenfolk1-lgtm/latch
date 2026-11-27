@@ -1,0 +1,8 @@
+.verify/
+demo/*.mp4
+demo/frames/
+.env
+*.key
+*.pem
+*.seed
+*.log
