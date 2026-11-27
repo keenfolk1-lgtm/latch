@@ -7,7 +7,7 @@ Latch funds multi-milestone contracts and open micro-bounties in native `ugnot` 
 - **Realm Path (Onyx `onyx-1`):** `gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch` (deployed at block `1449547`)
 - **gnoweb UI:** https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch
 - **Web Dashboard:** https://keenfolk1-lgtm.github.io/latch/ (reads live state via Onyx `vm/qeval`, connects to Adena, and builds `gnokey` commands; shows a sample snapshot only if RPC is unreachable)
-- **Demo Video (1080p MP4):** https://github.com/keenfolk1-lgtm/latch/releases/download/v1.0.0/latch-demo.mp4
+- **Demo Video (1080p MP4):** https://keenfolk1-lgtm.github.io/latch/demo/latch-demo.mp4
 
 ---
 

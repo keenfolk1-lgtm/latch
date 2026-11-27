@@ -6,7 +6,7 @@
 - **GitHub Repository:** https://github.com/keenfolk1-lgtm/latch
 - **Live Realm Deployment (gnoweb):** https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch
 - **Interactive Web Dashboard:** https://keenfolk1-lgtm.github.io/latch/
-- **Demo Video (1080p MP4):** https://github.com/keenfolk1-lgtm/latch/releases/download/v1.0.0/latch-demo.mp4
+- **Demo Video (1080p MP4):** https://keenfolk1-lgtm.github.io/latch/demo/latch-demo.mp4
 
 ## Description
 

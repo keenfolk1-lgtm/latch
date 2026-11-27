@@ -1,6 +1,5 @@
 .verify/
 video/
-demo/*.mp4
 demo/frames/
 .env
 *.key
