@@ -2,22 +2,24 @@
 
 **Milestone Escrow and Micro-Bounty Protocol on Gno.land (Onyx Testnet)**
 
-Latch lets a client fund a multi-milestone deal or open micro-bounty in native `ugnot` (**1 GNOT = 1,000,000 ugnot**), track deliverables on-chain, release milestone payouts incrementally, reclaim inactive open-bounty claims, refund missed deadlines, and settle disputes through an optional third-party arbiter with a deterministic 7-day timeout fallback.
+Latch funds multi-milestone contracts and open micro-bounties in native `ugnot` (**1 GNOT = 1,000,000 ugnot**). Workers submit deliverables per milestone, clients release funds incrementally or reclaim idle claims, and an optional arbiter settles disputes with a 7-day timeout fallback.
 
-- **Realm Path (Onyx `onyx-1`):** `gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch` (deployed live at block `1449547`)
+- **Realm Path (Onyx `onyx-1`):** `gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch` (deployed at block `1449547`)
 - **gnoweb UI:** https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch
-- **Static Web Dashboard:** https://keenfolk1-lgtm.github.io/latch/ (live `vm/qeval` RPC reader + Adena wallet + `gnokey` command generator; falls back to a preview snapshot only if RPC is unreachable)
+- **Web Dashboard:** https://keenfolk1-lgtm.github.io/latch/ (reads live state via Onyx `vm/qeval`, connects to Adena, and builds `gnokey` commands; shows a sample snapshot only if RPC is unreachable)
+- **Demo Video (1080p MP4):** https://github.com/keenfolk1-lgtm/latch/releases/download/v1.0.0/latch-demo.mp4
 
 ---
 
-## Security Guarantees and Trade-Offs
+## Security Rules and Custody Trade-Offs
 
-- **Guaranteed Exit Paths (Zero Stranded Escrow):** Every `ugnot` deposited into a deal has a deterministic exit rule so funds cannot remain locked indefinitely if a worker, client, or arbiter stops responding.
-- **No-Arbiter Custody Trade-Off (`Arbiter == ""`):** Leaving `arbiter` empty disables disputes. If a deal has no arbiter and passes `Deadline`, `RefundExpired` allows the client to refund **both `Pending` and `Submitted` milestones**. Workers should only accept `Arbiter == ""` deals with trusted clients, and should inspect the arbiter address chosen by the client on arbiter-backed deals.
-- **Anti-Squatting (`ReclaimInactiveDeal`):** On `Active` deals that started as open bounties (`worker == ""`), if zero milestones are `Submitted` or `Released` after the inactivity window (`min(86400, max(60, (Deadline - CreatedAt)/2))` seconds — clamped between 1 minute and 24 hours), the client can unassign the claimer and reopen the deal to `Open`.
-- **Anti-Ransom Dispute Guard (`RaiseDispute`):** Neither party can freeze a deal or trigger the 7-day 50/50 dispute timeout split unless at least one milestone is already `Submitted` (blocking zero-work ransom claims).
-- **Non-Funding Coin Rejection:** All mutating entrypoints except `CreateDeal` reject attached coins (`len(unsafe.OriginSend()) != 0`), preventing accidental `ugnot` transfers from being stranded in the realm.
-- **EOA Callers & Write-Time Bounds:** Direct user calls (`cur.Previous().IsUserCall()`) are required on mutating functions; titles (`<= 80` runes), milestone titles (`<= 60` runes), and deliverables (`<= 160` runes) are sanitized and bounded at write time; protocol stats (`ProtocolStats`) are updated in O(1); `Render(path)` escapes inline Markdown safely.
+Every `ugnot` locked in a deal has a deterministic exit rule when the client, worker, or arbiter stops responding:
+
+- **Empty Arbiter (`Arbiter == ""`):** Disputes are disabled. Once `Deadline` passes, `RefundExpired` lets the client refund both `Pending` and `Submitted` milestones. Workers should only take arbiterless deals from trusted clients and should verify the arbiter address on arbiter-backed deals.
+- **Anti-Squatting (`ReclaimInactiveDeal`):** On an `Active` open bounty with zero `Submitted` or `Released` milestones, the client can unassign the claimer and reopen the deal to `Open` after `min(86400, max(60, (Deadline - CreatedAt) / 2))` seconds.
+- **Anti-Ransom Dispute Guard (`RaiseDispute`):** Neither party can lock a deal into `Disputed` or trigger the 7-day 50/50 split until at least one milestone is `Submitted`.
+- **Zero-Coin Guard on Calls:** Every mutating entrypoint except `CreateDeal` rejects attached coins (`len(unsafe.OriginSend()) != 0`), preventing accidental `ugnot` transfers from getting stuck in the realm.
+- **Direct Callers and Input Bounds:** Mutating entrypoints require `cur.Previous().IsUserCall()`. Titles (`<= 80` runes), milestone titles (`<= 60` runes), and deliverables (`<= 160` runes) are sanitized and bounded on write. `ProtocolStats` updates in O(1), and `Render(path)` escapes inline Markdown.
 
 ---
 
@@ -46,48 +48,48 @@ Latch lets a client fund a multi-milestone deal or open micro-bounty in native `
 
 ## Realm Entrypoints
 
-All mutating entrypoints take `cur realm` as their first parameter (passed implicitly on-chain via `MsgCall` / `gnokey maketx call` / [Adena](https://adena.app), and via `cross(cur)` in Gno tests).
+Mutating functions take `cur realm` as their first parameter (passed implicitly via `MsgCall`, `gnokey maketx call`, or [Adena](https://adena.app), and via `cross(cur)` in tests).
 
 | Signature | Caller | Rules & Behavior |
 |---|---|---|
-| `CreateDeal(cur realm, title string, worker address, arbiter address, durationMinutes int64, milestoneTitles string, milestoneAmounts string) int` | Client (`+ugnot`) | `worker == ""` opens a public bounty; `arbiter == ""` disables disputes. `durationMinutes` in `[1, 525600]`. `milestoneTitles` (`\|`-delimited, `|` disallowed inside titles) and `milestoneAmounts` (`,`-delimited positive `ugnot` ints) require `1..10` entries whose overflow-safe sum matches attached `ugnot`. Returns deal ID. |
+| `CreateDeal(cur realm, title string, worker address, arbiter address, durationMinutes int64, milestoneTitles string, milestoneAmounts string) int` | Client (`+ugnot`) | `worker == ""` opens a public bounty; `arbiter == ""` disables disputes. `durationMinutes` in `[1, 525600]`. `milestoneTitles` (`\|`-delimited, `|` disallowed inside titles) and `milestoneAmounts` (`,`-delimited positive `ugnot` ints) take `1..10` entries whose overflow-safe sum equals attached `ugnot`. Returns deal ID. |
 | `ClaimDeal(cur realm, dealID int)` | Worker | Claims an `Open` bounty before `Deadline` (`caller != Client && caller != Arbiter`). |
-| `ReclaimInactiveDeal(cur realm, dealID int)` | Client | Unassigns claimer on an `Active` open bounty with zero `Submitted`/`Released` milestones once `ClaimedAt + clamp((Deadline - CreatedAt)/2, 60s, 86400s)` has passed; resets deal to `Open`. |
+| `ReclaimInactiveDeal(cur realm, dealID int)` | Client | Unassigns claimer on an `Active` open bounty with zero `Submitted` or `Released` milestones once `ClaimedAt + clamp((Deadline - CreatedAt)/2, 60s, 86400s)` passes; resets deal to `Open`. |
 | `CancelDeal(cur realm, dealID int) int64` | Client | Cancels an `Open` deal (including reopened bounties) and refunds 100% of `Remaining`. |
-| `SubmitMilestone(cur realm, dealID int, milestoneIdx int, deliverableRef string)` | Worker | Attaches/updates proof on any `Pending` or `Submitted` milestone (0-based `milestoneIdx`, out-of-order allowed) before `Deadline`. |
+| `SubmitMilestone(cur realm, dealID int, milestoneIdx int, deliverableRef string)` | Worker | Attaches or updates proof on any `Pending` or `Submitted` milestone (0-based `milestoneIdx`, out-of-order allowed) before `Deadline`. |
 | `ReleaseMilestone(cur realm, dealID int, milestoneIdx int) int64` | Client | Pays a `Pending` or `Submitted` milestone directly to `Worker`. |
-| `RefundExpired(cur realm, dealID int) int64` | Client | Once `now >= Deadline`, refunds `Pending` milestones (plus `Submitted` only if `Arbiter == ""`). Panics if 0 `ugnot` are refundable. |
-| `RaiseDispute(cur realm, dealID int)` | Client or Worker | Freezes an `Active` arbiter-backed deal (`>= 1` `Submitted` milestone required); sets 7-day `DisputeDeadline`. |
-| `ResolveDispute(cur realm, dealID int, workerWins bool) (int64, int64)` | Arbiter | `Pending` milestones always refund to `Client`. `Submitted` milestones pay `Worker` if `workerWins == true`, else refund to `Client`. Returns `(workerPayout, clientRefund)`. |
-| `ResolveDisputeTimeout(cur realm, dealID int) (int64, int64)` | Client or Worker | Once `now >= DisputeDeadline`: `Pending` -> 100% `Client`; `Submitted` -> 50/50 split (`workerPayout = submittedSum / 2`, odd remainder to `Client`). Returns `(workerPayout, clientRefund)`. |
+| `RefundExpired(cur realm, dealID int) int64` | Client | At `now >= Deadline`, refunds `Pending` milestones (plus `Submitted` only if `Arbiter == ""`). Panics if 0 `ugnot` are refundable. |
+| `RaiseDispute(cur realm, dealID int)` | Client or Worker | Freezes an `Active` arbiter-backed deal with `>= 1` `Submitted` milestone and sets a 7-day `DisputeDeadline`. |
+| `ResolveDispute(cur realm, dealID int, workerWins bool) (int64, int64)` | Arbiter | `Pending` milestones always refund to `Client`. `Submitted` milestones pay `Worker` when `workerWins == true`, else refund to `Client`. Returns `(workerPayout, clientRefund)`. |
+| `ResolveDisputeTimeout(cur realm, dealID int) (int64, int64)` | Client or Worker | At `now >= DisputeDeadline`: `Pending` refunds 100% to `Client`; `Submitted` splits 50/50 (`workerPayout = submittedSum / 2`, odd remainder to `Client`). Returns `(workerPayout, clientRefund)`. |
 
 Read-only queries:
-- `Render(path string) string`: `gnoweb` UI rendering `/` (`?page=N`, `pageSize = 6`, newest first) and `/deal/<id>` (invalid/out-of-range deal IDs fall back to `/`).
-- `ExportDealsJSON(offset int, limit int) string`: structured JSON (`stats`, `total`, `deals`) callable via `vm/qeval` RPC (`limit < 1` defaults to `20`, capped at `50`).
+- `Render(path string) string`: `gnoweb` UI serving `/` (`?page=N`, `pageSize = 6`, newest first) and `/deal/<id>` (invalid IDs fall back to `/`).
+- `ExportDealsJSON(offset int, limit int) string`: JSON (`stats`, `total`, `deals`) callable over `vm/qeval` RPC (`limit < 1` defaults to `20`, capped at `50`).
 
 ---
 
 ## Repo Layout
 
-- `realm/gnomod.toml` — Realm manifest (`module = "gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch"`, `gno = "0.9"`, the Gno module schema version used by Gno `v1.8.0`).
-- `realm/latch.gno` — Deal/milestone state machine, `ProtocolStats` O(1) counters, `banker` transfers, `ExportDealsJSON`.
-- `realm/render.gno` — `sanitizeInline` and bounded `Render(path)` views.
-- `realm/latch_test.gno` — Deterministic unit & crossing test suite.
-- `index.html` — Zero-build dashboard (`vm/qeval` live RPC, Adena `DoContract`, POSIX-safe `gnokey` generator).
-- `docs/designs/` — Design spec, security reviews, and drift report.
+- `realm/gnomod.toml` — Realm manifest (`module = "gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch"`, `gno = "0.9"` for Gno `v1.8.0`).
+- `realm/latch.gno` — Escrow state machine, O(1) `ProtocolStats`, `banker` transfers, and `ExportDealsJSON`.
+- `realm/render.gno` — `sanitizeInline` and paginated `Render(path)` Markdown output.
+- `realm/latch_test.gno` — Unit and crossing test suite.
+- `index.html` — Static web dashboard (`vm/qeval` RPC reader, Adena `DoContract`, POSIX-quoted `gnokey` builder, native `<dialog>`).
+- `docs/designs/` — Spec, code reviews, and drift audit.
 
 ---
 
-## Prerequisites & Local Testing
+## Local Testing
 
-1. Install **Go 1.23+** and clone `gnolang/gno` at tag `v1.8.0` (needed both to build `gno`/`gnokey` and to supply `-root-dir` stdlibs):
+1. Install **Go 1.23+** and clone `gnolang/gno` at tag `v1.8.0` to build `gno`/`gnokey` and provide `-root-dir` stdlibs:
    ```sh
    git clone --depth 1 --branch v1.8.0 https://github.com/gnolang/gno.git ./gno-src
    cd gno-src
    go build -o ./gno ./gnovm/cmd/gno
    go build -o ./gnokey ./gno.land/cmd/gnokey
    ```
-2. Run the full test suite inside `realm/`:
+2. Run all tests inside `realm/`:
    ```sh
    cd realm
    gno test -v -root-dir /path/to/gno-src .
@@ -95,7 +97,7 @@ Read-only queries:
 
 ---
 
-## Deploy & Demo Walkthrough on Onyx (`onyx-1`)
+## Deploy and Demo Commands on Onyx (`onyx-1`)
 
 1. Create testnet keys (`latch-deployer`, `latch-worker`, `latch-arbiter`) and fund `latch-deployer` at https://faucet.gno.land:
    ```sh
@@ -113,23 +115,23 @@ Read-only queries:
      -remote https://rpc.onyx.testnets.gno.land:443 \
      latch-deployer
    ```
-3. Run the 4-step end-to-end demo flow (all commands are generated dynamically inside `index.html`, using `-gas-wanted 20000000`):
-   - **Create an open bounty (2 milestones, 3 GNOT = `3000000ugnot`):** call `CreateDeal` with `-send 3000000ugnot`, `worker=""`, `arbiter=<ARBITER_ADDR>`, `milestoneTitles="Spec|PR"`, `milestoneAmounts="1000000,2000000"`.
-   - **Claim & submit Milestone #0:** worker calls `ClaimDeal(1)` then `SubmitMilestone(1, 0, "https://github.com/...")`.
-   - **Release Milestone #0:** client calls `ReleaseMilestone(1, 0)` (transfers `1000000ugnot` to worker).
-   - **Dispute & resolve Milestone #1:** worker submits Milestone #1, raises a dispute via `RaiseDispute(1)`, and arbiter settles via `ResolveDispute(1, true)`.
-4. Open `index.html` (or the GitHub Pages URL). If you change the realm path in the input box, click **Reload** or press **Enter** to fetch live data from Onyx `vm/qeval`.
+3. Run the multi-actor walkthrough (`index.html` builds every command with `-gas-wanted 20000000`):
+   - **Open bounty (2 milestones, 3 GNOT = `3000000ugnot`):** call `CreateDeal` with `-send 3000000ugnot`, `worker=""`, `arbiter=<ARBITER_ADDR>`, `milestoneTitles="Spec|PR"`, `milestoneAmounts="1000000,2000000"`.
+   - **Claim and submit Milestone #0:** worker calls `ClaimDeal(1)`, then `SubmitMilestone(1, 0, "https://github.com/...")`.
+   - **Release Milestone #0:** client calls `ReleaseMilestone(1, 0)` to pay `1000000ugnot` to worker.
+   - **Dispute and resolve:** worker submits a milestone, calls `RaiseDispute(dealID)`, and arbiter calls `ResolveDispute(dealID, true)`.
+4. Open `index.html` or the GitHub Pages URL. Edit the realm path input and click **Reload** or press **Enter** to inspect any deployed instance over Onyx `vm/qeval`.
 
 ---
 
 ## Live On-Chain Verification (Onyx `onyx-1`)
 
-- **Live `gnoweb` Overview:** https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch
+- **gnoweb Overview:** https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch
   - [Deal #1 (Completed Open Bounty — 3.00 GNOT released)](https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch:deal/1)
   - [Deal #2 (Arbiter-Settled Dispute — 1.50 GNOT paid, 1.50 GNOT refunded)](https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch:deal/2)
   - [Deal #3 (Open Micro-Bounty — 5.00 GNOT locked)](https://onyx.testnets.gno.land/r/g13dx8qxkxcjnhazc0wx3d9n4jw729m5h2g2nt35/latch:deal/3)
-- **Live Dashboard:** https://keenfolk1-lgtm.github.io/latch/
-- **On-Chain Conservation Totals (`ExportDealsJSON(0, 10)`):** `11,000,000 ugnot` deposited (`11.00 GNOT`) = `4,500,000 ugnot` released (`4.50 GNOT`) + `1,500,000 ugnot` refunded (`1.50 GNOT`) + `5,000,000 ugnot` remaining in open Deal #3 (`5.00 GNOT`).
+- **Web Dashboard:** https://keenfolk1-lgtm.github.io/latch/
+- **On-Chain Conservation (`ExportDealsJSON(0, 10)`):** `11,000,000 ugnot` deposited (`11.00 GNOT`) = `4,500,000 ugnot` released (`4.50 GNOT`) + `1,500,000 ugnot` refunded (`1.50 GNOT`) + `5,000,000 ugnot` remaining in open Deal #3 (`5.00 GNOT`).
 
 | Step | Actor | Height | Onyx TX Hash |
 |---|---|---|---|
